@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WebBuilder AI – Roman F. Apps</title>
+<link rel="icon" type="image/png" href="icon-512.png" />
+<style>
+  :root {
+    --glass-bg: rgba(255,255,255,0.7);
+    --glass-dark: rgba(20,20,20,0.6);
+    --accent: #007aff;
+  }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    background: var(--glass-bg);
+    color: #000;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    transition: background .4s,color .4s;
+  }
+  @media (prefers-color-scheme: dark){
+    body{background:var(--glass-dark);color:#fff;}
+    .sidebar{background:rgba(30,30,30,0.5);}
+  }
+  .sidebar {
+    width: 380px;
+    padding: 1.2rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    background: rgba(255,255,255,0.4);
+    border-right: 1px solid rgba(255,255,255,0.2);
+  }
+  .main {
+    flex: 1;
+    position: relative;
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #fff;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.1);
+    padding: .8rem;
+    font-size: .95rem;
+    resize: vertical;
+  }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: .8rem;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { opacity: .9; }
+  select, input {
+    padding: .5rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.2);
+    width: 100%;
+  }
+  .small { font-size:.8rem;opacity:.7;text-align:center; }
+  .lang {
+    display: flex; justify-content: center; gap: .3rem;
+  }
+  .lang button {
+    background: none; color: inherit; font-size: 1.2rem; padding: .3rem;
+  }
+</style>
+</head>
+<body>
+  <div class="sidebar">
+    <h1>🌐 WebBuilder AI</h1>
+
+    <div class="lang">
+      <button onclick="setLang('cs')">🇨🇿</button>
+      <button onclick="setLang('en')">🇬🇧</button>
+      <button onclick="setLang('de')">🇩🇪</button>
+      <button onclick="setLang('es')">🇪🇸</button>
+      <button onclick="setLang('fr')">🇫🇷</button>
+    </div>
+
+    <label id="lbl-prompt">Zadej, jaký web chceš vytvořit:</label>
+    <textarea id="prompt" placeholder="např. web pro kavárnu, portfolio, eshop..."></textarea>
+    <button onclick="generate()">🚀 Vygeneruj web</button>
+
+    <label>🔑 Tvůj OpenAI klíč:</label>
+    <input type="password" id="apikey" placeholder="sk-..." />
+
+    <label>🗝️ Aktivační klíč (Pro/ROMAN2025):</label>
+    <input type="password" id="licence" placeholder="zadej klíč" />
+
+    <div class="small">💰 Předplatné přes PayPal:<br/>
+      Free – 1 web | Pro 490 Kč/měs | Master 790 Kč/měs<br/>
+      7 dní zdarma na vyzkoušení
+    </div>
+    <button onclick="window.open('https://www.paypal.com','_blank')">💳 Předplatit Pro/Master</button>
+
+    <button onclick="downloadCode()">⬇️ Stáhnout ZIP</button>
+    <button onclick="showCode()">👁️ Zobrazit kód</button>
+
+    <p class="small">© 2025 Roman F. Apps – AI Edition</p>
+  </div>
+
+  <div class="main">
+    <iframe id="preview"></iframe>
+  </div>
+
+<script>
+// --- jazykové překlady (ukázka) ---
+const texts = {
+  cs: {prompt:"Zadej, jaký web chceš vytvořit:"},
+  en: {prompt:"Describe the website you want to create:"},
+  de: {prompt:"Beschreibe die Website, die du erstellen möchtest:"},
+  es: {prompt:"Describe el sitio web que quieres crear:"},
+  fr: {prompt:"Décris le site web que tu veux créer:"}
+};
+function setLang(l){
+  document.getElementById('lbl-prompt').innerText=texts[l].prompt;
+}
+
+// --- generování webu ---
+async function generate(){
+  const prompt=document.getElementById('prompt').value.trim();
+  const key=document.getElementById('apikey').value.trim();
+  const licence=document.getElementById('licence').value.trim();
+  const frame=document.getElementById('preview');
+
+  if(!prompt){alert('Zadej popis webu.');return;}
+
+  // Skrytý klíč ROMAN2025 – odemkne plnou verzi
+  let mode="Free";
+  if(licence==="ROMAN2025") mode="Master";
+
+  frame.srcdoc=`<html><body style='font-family:sans-serif;padding:2rem'>🧠 Generuji web (${mode})… ⏳</body></html>`;
+
+  if(!key){
+    frame.srcdoc="<html><body style='font-family:sans-serif;padding:2rem'>❗ Zadej svůj OpenAI klíč.</body></html>";
+    return;
+  }
+
+  // === Tady vlož vlastní volání OpenAI API ===
+  // Např. přes fetch na svůj backend nebo přímo na api.openai.com/v1/chat/completions
+  // const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  //   method: "POST",
+  //   headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+  //   body: JSON.stringify({
+  //     model: "gpt-4o-mini",
+  //     messages: [{role:"user",content:`Vytvoř kompletní HTML, CSS a JS pro: ${prompt}`}],
+  //   })
+  // });
+  // const data = await res.json();
+  // const html = data.choices[0].message.content;
+
+  // --- pro demo bez API: simulace ---
+  const html = `<html><body style="font-family:sans-serif;text-align:center;padding:2rem">
+    <h1>${prompt}</h1><p>Ukázkový web vytvořený WebBuilder AI (${mode} režim)</p>
+    <footer style="margin-top:3rem;font-size:.8rem;opacity:.6">© Roman F. Apps</footer>
+  </body></html>`;
+
+  frame.srcdoc=html;
+  localStorage.setItem("lastHTML", html);
+}
+
+// --- zobrazení kódu ---
+function showCode(){
+  const html = document.getElementById('preview').srcdoc || localStorage.getItem("lastHTML");
+  const newWin = window.open();
+  newWin.document.write("<pre style='white-space:pre-wrap;font-family:monospace'>"+
+    html.replace(/</g,'&lt;')+"</pre>");
+}
+
+// --- stažení ZIP (pouze HTML) ---
+function downloadCode(){
+  const html = document.getElementById('preview').srcdoc || localStorage.getItem("lastHTML");
+  const blob = new Blob([html],{type:"text/html"});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "webbuilder_output.html";
+  a.click();
+}
+</script>
+</body>
+</html>
